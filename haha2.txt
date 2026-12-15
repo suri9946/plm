@@ -1,0 +1,53 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import r2_score, mean_absolute_error, mean_squared_error
+
+# 1. Create dataset
+data = {
+    "Hours_Studied": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    "Scores": [12, 22, 33, 43, 52, 60, 69, 77, 88, 95]
+}
+df = pd.DataFrame(data)
+print(df)
+
+# 2. Visualize data
+plt.scatter(df["Hours_Studied"], df["Scores"])
+plt.xlabel("Hours Studied")
+plt.ylabel("Scores")
+plt.title("Hours Studied vs Scores")
+plt.grid(True)
+plt.show()
+
+# 3. Split input and output
+X = df[["Hours_Studied"]]
+y = df["Scores"]
+
+# 4. Split into training and testing data
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# 5. Train model
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+# 6. Predict
+y_pred = model.predict(X_test)
+
+# 7. Evaluate
+print("\nR2 Score:", round(r2_score(y_test, y_pred), 2))
+print("MAE:", round(mean_absolute_error(y_test, y_pred), 2))
+print("MSE:", round(mean_squared_error(y_test, y_pred), 2))
+print("RMSE:", round(mean_squared_error(y_test, y_pred) ** 0.5, 2))
+
+# 8. Plot regression line
+plt.scatter(X, y, label="Actual Data")
+plt.plot(X, model.predict(X), color="red", label="Regression Line")
+plt.xlabel("Hours Studied")
+plt.ylabel("Scores")
+plt.title("Linear Regression")
+plt.legend()
+plt.grid(True)
+plt.show()

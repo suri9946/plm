@@ -1,0 +1,80 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import r2_score, mean_absolute_error, mean_squared_error
+
+# 1. Create dataset (sample values)
+data = {
+    "Distance_km": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    "Delivery_Time_min": [10, 18, 25, 33, 40, 48, 55, 63, 70, 78]
+}
+df = pd.DataFrame(data)
+
+print("Food Delivery Dataset:")
+print(df)
+
+# 2. Visualize dataset using scatter plot
+plt.scatter(df["Distance_km"], df["Delivery_Time_min"])
+plt.xlabel("Distance (km)")
+plt.ylabel("Delivery Time (minutes)")
+plt.title("Distance vs Delivery Time")
+plt.grid(True)
+plt.show()
+
+# 3. Separate input and output
+X = df[["Distance_km"]]
+y = df["Delivery_Time_min"]
+
+# 4. Build and train Linear Regression model
+model = LinearRegression()
+model.fit(X, y)
+
+# 5. Find slope, intercept and regression equation
+slope = model.coef_[0]
+intercept = model.intercept_
+
+print("\nSlope:", round(slope, 2))
+print("Intercept:", round(intercept, 2))
+print("Regression Equation: Delivery Time =", round(slope, 2),
+      "* Distance +", round(intercept, 2))
+
+# 6. Predict delivery time for requested distances
+new_distances = pd.DataFrame({"Distance_km": [4.5, 7.5, 12]})
+predictions = model.predict(new_distances)
+
+print("\nPredicted Delivery Times:")
+for distance, time in zip(new_distances["Distance_km"], predictions):
+    print(distance, "km =", round(time, 2), "minutes")
+
+# 7. Evaluate model
+y_pred = model.predict(X)
+
+r2 = r2_score(y, y_pred)
+mae = mean_absolute_error(y, y_pred)
+mse = mean_squared_error(y, y_pred)
+rmse = mse ** 0.5
+
+print("\nModel Evaluation:")
+print("R2 Score:", round(r2, 4))
+print("MAE:", round(mae, 4))
+print("MSE:", round(mse, 4))
+print("RMSE:", round(rmse, 4))
+
+# 8. Graph: Actual data and regression line
+plt.scatter(X, y, color="blue", label="Actual Data")
+plt.plot(X, model.predict(X), color="red", label="Regression Line")
+plt.xlabel("Distance (km)")
+plt.ylabel("Delivery Time (minutes)")
+plt.title("Food Delivery Time Prediction")
+plt.legend()
+plt.grid(True)
+plt.show()
+
+# 9. Graph: Actual vs Predicted delivery time
+plt.scatter(y, y_pred, color="green")
+plt.plot([y.min(), y.max()], [y.min(), y.max()], "r--")
+plt.xlabel("Actual Delivery Time")
+plt.ylabel("Predicted Delivery Time")
+plt.title("Actual vs Predicted Delivery Time")
+plt.grid(True)
+plt.show()

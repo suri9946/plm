@@ -1,0 +1,59 @@
+import matplotlib.pyplot as plt
+from sklearn.datasets import load_digits
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.metrics import accuracy_score, classification_report, ConfusionMatrixDisplay
+
+# 1. Load handwritten digits dataset
+digits = load_digits()
+X = digits.data
+y = digits.target
+
+print("Features shape:", X.shape)
+print("Target shape:", y.shape)
+
+# 2. Display sample digits
+fig, axes = plt.subplots(2, 5, figsize=(10, 4))
+for ax, image, label in zip(axes.ravel(), digits.images[:10], y[:10]):
+    ax.imshow(image, cmap="gray")
+    ax.set_title("Digit: " + str(label))
+    ax.axis("off")
+plt.tight_layout()
+plt.show()
+
+# 3. Split dataset
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
+
+# 4. Train multiclass Logistic Regression model
+model = make_pipeline(
+    StandardScaler(),
+    LogisticRegression(max_iter=3000, random_state=42)
+)
+model.fit(X_train, y_train)
+
+# 5. Predict
+y_pred = model.predict(X_test)
+
+# 6. Evaluate
+print("\nAccuracy:", round(accuracy_score(y_test, y_pred) * 100, 2), "%")
+print("\nClassification Report:")
+print(classification_report(y_test, y_pred))
+
+# 7. Confusion matrix
+ConfusionMatrixDisplay.from_predictions(y_test, y_pred, cmap="Blues")
+plt.title("Digit Recognition Confusion Matrix")
+plt.show()
+
+# 8. Display a few predictions
+fig, axes = plt.subplots(2, 5, figsize=(10, 4))
+for i, ax in enumerate(axes.ravel()):
+    ax.imshow(X_test[i].reshape(8, 8), cmap="gray")
+    ax.set_title("Actual: " + str(y_test[i]) + "\nPred: " + str(y_pred[i]))
+    ax.axis("off")
+plt.tight_layout()
+plt.show()
+

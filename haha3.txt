@@ -1,0 +1,57 @@
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression
+
+# Dataset
+X = np.array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], dtype=float)
+y = np.array([15, 25, 35, 45, 50, 60, 70, 75, 85, 95], dtype=float)
+
+# PART A: Linear Regression using scikit-learn
+model = LinearRegression()
+model.fit(X.reshape(-1, 1), y)
+
+print("Scikit-learn slope:", round(model.coef_[0], 2))
+print("Scikit-learn intercept:", round(model.intercept_, 2))
+
+plt.scatter(X, y, label="Actual Data")
+plt.plot(X, model.predict(X.reshape(-1, 1)), color="red", label="Scikit-learn Line")
+plt.xlabel("Hours Studied")
+plt.ylabel("Scores")
+plt.title("Linear Regression using Scikit-learn")
+plt.legend()
+plt.grid(True)
+plt.show()
+
+# PART B: Gradient Descent from scratch
+# Scale X to make gradient descent stable
+x_scaled = (X - X.mean()) / X.std()
+
+m = len(X)
+theta0 = 0.0
+theta1 = 0.0
+learning_rate = 0.01
+epochs = 1000
+
+for i in range(epochs):
+    y_pred = theta0 + theta1 * x_scaled
+    error = y_pred - y
+
+    d_theta0 = (1 / m) * np.sum(error)
+    d_theta1 = (1 / m) * np.sum(error * x_scaled)
+
+    theta0 = theta0 - learning_rate * d_theta0
+    theta1 = theta1 - learning_rate * d_theta1
+
+print("\nGradient Descent Intercept:", round(theta0, 2))
+print("Gradient Descent Slope (scaled X):", round(theta1, 2))
+
+# Plot Gradient Descent result
+plt.scatter(X, y, label="Actual Data")
+plt.plot(X, theta0 + theta1 * x_scaled, color="green",
+         label="Gradient Descent Line")
+plt.xlabel("Hours Studied")
+plt.ylabel("Scores")
+plt.title("Gradient Descent from Scratch")
+plt.legend()
+plt.grid(True)
+plt.show()
